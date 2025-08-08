@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Hospitality Accounting</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="container mt-4">
+
+  <h1 class="mb-4">📋 Hospitality Accounting</h1>
+
+  <form method="POST" class="mb-5">
+    <div class="mb-3">
+      <label class="form-label">Date:</label>
+      <input type="date" name="date" class="form-control" required>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label">Category:</label>
+      <input type="text" name="category" class="form-control" placeholder="Room / F&B / Expense" required>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label">Income:</label>
+      <input type="number" name="income" step="0.01" class="form-control" required>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label">Expenses:</label>
+      <input type="number" name="expenses" step="0.01" class="form-control" required>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Add Entry</button>
+  </form>
+
+  <h2>💰 Records</h2>
+  <table class="table table-bordered">
+    <thead>
+      <tr>
+        {% for header in headers %}
+          <th>{{ header }}</th>
+        {% endfor %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in entries %}
+        <tr>
+          {% for cell in row %}
+            <td>{{ cell }}</td>
+          {% endfor %}
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <h2 class="mt-5">📈 Profit Chart</h2>
+  <canvas id="profitChart"></canvas>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    const ctx = document.getElementById('profitChart').getContext('2d');
+    const chart = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: {{ dates | safe }},
+        datasets: [{
+          label: 'Profit per Entry',
+          data: {{ profits | safe }},
+          borderColor: 'green',
+          tension: 0.2
+        }]
+      },
+      options: {
+        responsive: true,
+        scales: {
+          y: {
+            beginAtZero: true
+          }
+        }
+      }
+    });
+  </script>
+
+</body>
+</html>
+
+<a href="{{ url_for('logout') }}">Logout</a>
